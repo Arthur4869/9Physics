@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nine Education | Physics MCQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d47;
+    --accent: #3b82f6;
+    --accent2: #60a5fa;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── LANDING ── */
+  #landing {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-orb {
+    position: fixed;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 0;
+    animation: pulse 6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+    50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+  }
+
+  #landing > * { position: relative; z-index: 1; }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .logo-badge span { font-size: 16px; }
+
+  h1.hero-title {
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 30%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 500px;
+    margin: 0 auto 48px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+    max-width: 900px;
+    width: 100%;
+    margin-bottom: 48px;
+  }
+
+  .chapter-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chapter-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(59,130,246,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .chapter-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(59,130,246,0.15); }
+  .chapter-card:hover::before { opacity: 1; }
+
+  .chapter-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 6px;
+    padding: 4px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .chapter-info { flex: 1; min-width: 0; }
+  .chapter-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .chapter-count { font-size: 11px; color: var(--muted); }
+
+  .chapter-arrow { color: var(--muted); font-size: 16px; flex-shrink: 0; transition: color 0.2s; }
+  .chapter-card:hover .chapter-arrow { color: var(--accent); }
+
+  /* ── QUIZ ── */
+  #quiz { display: none; min-height: 100vh; }
+
+  .quiz-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(12px);
+  }
+
+  .back-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .quiz-chapter-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .progress-bar-outer {
+    width: 120px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .quiz-body {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  .q-index {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+  }
+
+  .q-text {
+    font-size: clamp(16px, 2.5vw, 20px);
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--white);
+    margin-bottom: 32px;
+  }
+
+  .options-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .option-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: left;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--surface2);
+    transform: translateX(4px);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .option-btn.selected { border-color: var(--accent); background: rgba(59,130,246,0.08); }
+  .option-btn.correct  { border-color: var(--green); background: rgba(16,185,129,0.08); }
+  .option-btn.wrong    { border-color: var(--red);   background: rgba(239,68,68,0.08); }
+
+  .opt-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    width: 22px;
+    flex-shrink: 0;
+    padding-top: 1px;
+    transition: color 0.18s;
+  }
+  .option-btn.selected .opt-label { color: var(--accent); }
+  .option-btn.correct  .opt-label { color: var(--green); }
+  .option-btn.wrong    .opt-label { color: var(--red); }
+
+  .opt-text { flex: 1; line-height: 1.5; }
+
+  .opt-icon {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 18px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .option-btn.correct .opt-icon, .option-btn.wrong .opt-icon { opacity: 1; }
+
+  .feedback-bar {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+    animation: slideUp 0.2s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .feedback-bar.correct { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #34d399; }
+  .feedback-bar.wrong   { background: rgba(239,68,68,0.1);  border: 1px solid rgba(239,68,68,0.3);  color: #f87171; }
+
+  .quiz-nav {
+    margin-top: 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .nav-btn {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .nav-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .nav-btn.primary:hover { background: var(--accent2); border-color: var(--accent2); color: white; }
+
+  /* ── RESULTS ── */
+  #results { display: none; min-height: 100vh; }
+
+  .results-body {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 60px 24px;
+    text-align: center;
+  }
+
+  .score-ring {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    margin: 0 auto 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid var(--border);
+    position: relative;
+  }
+
+  .score-ring::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) var(--pct), transparent var(--pct));
+    z-index: -1;
+  }
+
+  .score-num {
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .score-denom { font-size: 14px; color: var(--muted); }
+
+  .results-title {
+    font-size: 28px; font-weight: 700;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .results-sub { font-size: 16px; color: var(--muted); margin-bottom: 40px; }
+
+  .review-list { text-align: left; margin-bottom: 36px; }
+  .review-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+  }
+  .review-item.r-correct { border-left: 3px solid var(--green); }
+  .review-item.r-wrong   { border-left: 3px solid var(--red); }
+
+  .review-q { font-size: 13px; color: var(--text); margin-bottom: 6px; font-weight: 500; }
+  .review-ans { font-size: 12px; color: var(--muted); }
+  .review-ans .correct-a { color: var(--green); }
+  .review-ans .wrong-a   { color: var(--red); }
+
+  .results-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .results-btns .nav-btn { min-width: 160px; }
+
+  /* Open-ended chapter style */
+  .open-q-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    text-align: left;
+  }
+  .open-q-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .open-q-text { font-size: 15px; color: var(--white); margin-bottom: 10px; line-height: 1.6; }
+  .open-q-ans { font-size: 13px; color: var(--green); font-weight: 500; }
+  .open-q-ans-label { color: var(--muted); font-weight: 400; }
+
+  .chapter-hero {
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(16,185,129,0.04));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+  .chapter-hero h2 { font-size: 20px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+  .chapter-hero p { font-size: 13px; color: var(--muted); }
+
+  .open-end-view { display: none; max-width: 760px; margin: 0 auto; padding: 40px 24px; }
+
+  @media (max-width: 600px) {
+    .quiz-header { flex-wrap: wrap; gap: 10px; }
+    .progress-wrap { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="glow-orb"></div>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="logo-badge"><span>⚡</span> Nine Education · IIT | NEET | SAT</div>
+  <h1 class="hero-title">Physics<br>Induction MCQ</h1>
+  <p class="hero-sub">Practice questions from all chapters of the induction program. Select a chapter to begin.</p>
+  <div class="chapter-grid" id="chapterGrid"></div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <div class="quiz-header">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <span class="quiz-chapter-label" id="quizChapterLabel"></span>
+    <div class="progress-wrap">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progressBar" style="width:0%"></div>
+      </div>
+      <span id="progressText">0 / 0</span>
+    </div>
+  </div>
+  <div class="quiz-body">
+    <div class="q-index" id="qIndex"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="options-list" id="optionsList"></div>
+    <div class="feedback-bar" id="feedbackBar"></div>
+    <div class="quiz-nav">
+      <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← Prev</button>
+      <button class="nav-btn primary" id="nextBtn" onclick="navigate(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- OPEN-ENDED VIEW -->
+<div id="openView">
+  <div class="quiz-header">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <span class="quiz-chapter-label" id="openChapterLabel"></span>
+    <div></div>
+  </div>
+  <div class="open-end-view" id="openEndBody"></div>
+</div>
+
+<!-- RESULTS -->
+<div id="results">
+  <div class="quiz-header">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <span class="quiz-chapter-label">Quiz Complete</span>
+    <div></div>
+  </div>
+  <div class="results-body">
+    <div class="score-ring" id="scoreRing">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-denom" id="scoreDenom">of 0</div>
+    </div>
+    <div class="results-title" id="resultsTitle"></div>
+    <div class="results-sub" id="resultsSub"></div>
+    <div class="review-list" id="reviewList"></div>
+    <div class="results-btns">
+      <button class="nav-btn" onclick="retryChapter()">↺ Retry</button>
+      <button class="nav-btn primary" onclick="goHome()">All Chapters</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const chapters = [
+  {
+    id: 1,
+    title: "Distance, Displacement & Speed-Velocity",
+    short: "Ch 01",
+    type: "mcq",
+    questions: [
+      { q: "The numerical ratio of displacement to distance for a moving object is:", opts: ["Always less than 1","Always equal to 1","Always more than 1","Equal to or less than 1"], ans: 3 },
+      { q: "If the distance covered by an object is zero, what can you say about its displacement?", opts: ["It may or may not be zero","It cannot be zero","It must be zero","It is negative"], ans: 2 },
+      { q: "An object moves from (1,2) to (4,6) in a coordinate plane. The magnitude of its displacement is:", opts: ["7 units","5 units","1 unit","√12 units"], ans: 1 },
+      { q: "A ship moves 12 km East and then 5 km North. A plane flies 13 km directly from start to the same destination. The plane's path represents:", opts: ["Distance","Displacement","Velocity","Speed"], ans: 1 },
+      { q: "A sportsman runs around a circular track of radius r such that he traverses the path AB (half circle). The distance travelled and displacement, respectively, are:", opts: ["3πr, πr","3πr, 2r","πr, 2r","πr, 3r"], ans: 2 },
+      { q: "An athlete runs on a circular track of circumference 400m. After 1000m, his displacement is:", opts: ["1000m","400m","200m","200/π m"], ans: 2 },
+      { q: "A man walks 40m North, then 30m East, and finally 40√2 m South-West. His net displacement is:", opts: ["10m East","10m West","10m South","70m"], ans: 0 },
+      { q: "A particle moves along a path y = x. If it moves from (0,0) to (2,2), the distance covered is:", opts: ["4 units","2 units","8 units","2√2 units"], ans: 3 },
+      { q: "A body moves along a circular path of radius 10m. If it covers 3/4th of a revolution, the ratio of distance to displacement is:", opts: ["3π : 2√2","3π : √2","2√2 : 3π","1 : 1"], ans: 0 },
+      { q: "An ant moves on the surface of a cube of side a from one corner to the diagonally opposite corner. The minimum distance it must travel is:", opts: ["a√3","a√5","a(√2 + 1)","3a"], ans: 1 },
+      { q: "A cyclist starts from Point P of a circular ground of radius 2 km and travels along its circumference to point S. The displacement of the cyclist is:", opts: ["6 km","8 km","4 km","√8 km"], ans: 3 },
+      { q: "A person moves 30m North, then 20m East, then 30√2 m South-West. His displacement from the origin is:", opts: ["10m West","28m South","15m West","10m East"], ans: 0 },
+      { q: "A clock has a second hand of length 7cm. The magnitude of displacement of the tip of the second hand between '12' and '3' on the clock face is:", opts: ["7π/2 cm","14 cm","7√2 cm","7 cm"], ans: 2 },
+      { q: "A ball is dropped from a height of 20m. After hitting the floor, it bounces back to a height of 10m. The total displacement and distance are (take upward as positive):", opts: ["-10m, 30m","10m, 30m","-20m, 30m","30m, -10m"], ans: 0 },
+      { q: "A person runs around a circular track of radius R and completes one round in time T. The average velocity is:", opts: ["2πR/T","πR/T","Zero","R/T"], ans: 2 },
+      { q: "A bird flies 30m North and then 40m East in 10 seconds. Its average speed is:", opts: ["7 m/s","5 m/s","1 m/s","10 m/s"], ans: 0 },
+      { q: "A train of length 110m is moving with a speed of 60 km/h. The time it will take to cross a bridge 1km long is:", opts: ["60s","66.6s","50s","110s"], ans: 1 },
+      { q: "To convert a speed from km/h to m/s, you should multiply the value by:", opts: ["18/5","5/18","1000","60"], ans: 1 },
+      { q: "Speed is always:", opts: ["Positive or Zero","Negative or Zero","Only Positive","Dependent on direction"], ans: 0 },
+      { q: "A clock has a 75 cm long second hand and a 60 cm long minute hand. In 30 minutes duration, the tip of the second hand will travel x distance more than the tip of the minute hand. The value of x in meters is nearly (Take π = 3.14):", opts: ["139.4","140.5","118.9","220"], ans: 0 },
+    ]
+  },
+  {
+    id: 2,
+    title: "Avg. Speed & Velocity, Uniform Motion & Acceleration",
+    short: "Ch 02",
+    type: "mcq",
+    questions: [
+      { q: "A car moves in a circular path of radius 30 m and takes 5 secs to reach the diametrically opposite end. What is the average velocity of the car during this interval?", opts: ["0 m/s","6π m/s","12 m/s","15 m/s"], ans: 2 },
+      { q: "A fly crawls from one corner of a cubic room of side √3 m to the diagonally opposite corner in time 3 secs. Its average velocity is:", opts: ["3 m/s","√3 m/s","1 m/s","0 m/s"], ans: 2 },
+      { q: "A car travels at 60 km/h for 2 hrs, stops for 1 hr, and then travels at 40 km/h for 2 hrs. The Average Speed is:", opts: ["50 km/h","45 km/h","40 km/h","33.3 km/h"], ans: 3 },
+      { q: "A vehicle travels 4 km with the speed of 3 km/h and another 4 km with the speed of 5 km/h, then its average speed is:", opts: ["4 km/h","3.75 km/h","3.50 km/h","4.25 km/h"], ans: 1 },
+      { q: "A person travels x distance with velocity v₁ and then x distance with velocity v₂ in the same direction. If the average velocity is v, then the relation between v, v₁ & v₂ is:", opts: ["1/v = 1/v₁ + 1/v₂","2/v = 1/v₁ + 1/v₂","v = v₁ + v₂","v = (v₁+v₂)/2"], ans: 1 },
+      { q: "A person travelling on a straight line moves with a uniform velocity v₁ for distance x and with velocity v₂ for next 3x/2 distance. The average velocity is 50/7 m/s. If v₁ is 5 m/s, v₂ = _____ m/s", opts: ["10 m/s","20 m/s","20/7 m/s","10/7 m/s"], ans: 0 },
+      { q: "A person walks 2.5 km to market at 5 km/h and returns at 7.5 km/h. The average speed during 0 to 50 minutes is:", opts: ["5/6 m/s","1/3 m/s","5/3 m/s","14/3 m/s"], ans: 2 },
+      { q: "A car travels distance L. It covers first L/3 at speed V₁, second L/3 at speed V₂, and final L/3 at speed V₃. What is the average speed?", opts: ["3V₁V₂V₃ / (V₁V₂ + V₂V₃ + V₃V₁)","(V₁+V₂+V₃)/3","(V₁V₂+V₂V₃+V₃V₁)/(V₁+V₂+V₃)","3V₁V₂V₃/(V₁+V₂+V₃)²"], ans: 0 },
+      { q: "If a car changes its velocity from 10 m/s to 30 m/s in 5 secs, its acceleration is:", opts: ["4 m/s²","8 m/s²","2 m/s²","20 m/s²"], ans: 0 },
+      { q: "In Uniform motion, acceleration is always:", opts: ["Positive","Negative","Zero","Constant but non-zero"], ans: 2 },
+      { q: "A car moving at 10 m/s applies brakes and comes to a stop in 2 seconds. The acceleration (deceleration) is:", opts: ["5 m/s²","-5 m/s²","-10 m/s²","-20 m/s²"], ans: 1 },
+      { q: "A car moves around a circular track at a constant speed of 10 m/s. Is it accelerating?", opts: ["No, because speed is constant.","Yes, because direction is changing.","No, because it returns to the start.","Only if it goes faster."], ans: 1 },
+      { q: "What is the acceleration of the car if it speeds up from 20 km/h to 60 km/h in 6 secs?", opts: ["6.67 m/s","6.67 km/h","1.85 m/s","1.85 km/h"], ans: 2 },
+      { q: "A body is dropped from the top of a building. What is its velocity after 5 secs?", opts: ["0 m/s","4.9 m/s","9.8 m/s","Cannot be determined."], ans: 2 },
+      { q: "A body is thrown vertically upwards with velocity 30 m/s. Its velocity after 1 sec is:", opts: ["0 m/s","10 m/s","20 m/s","30 m/s"], ans: 2 },
+    ]
+  },
+  {
+    id: 3,
+    title: "Equations of Motion",
+    short: "Ch 03",
+    type: "mcq",
+    questions: [
+      { q: "A particle starts from rest and moves with a constant acceleration. What is the ratio of distances covered in the 1st, 2nd and 3rd seconds?", opts: ["1:2:3","1:4:9","1:3:5","1:5:9"], ans: 2 },
+      { q: "A particle starts from rest and moves with constant acceleration. If it travels S₁ in first 2 sec and S₂ in the next two seconds, then:", opts: ["S₂ = S₁","S₂ = 2S₁","S₂ = 3S₁","S₂ = 4S₁"], ans: 2 },
+      { q: "A train travelling at 72 km/h is brought to rest in 10 seconds by applying brakes. The retardation is:", opts: ["2 m/s²","7.2 m/s²","1 m/s²","20 m/s²"], ans: 0 },
+      { q: "A bullet fired into a target loses half of its velocity after penetrating 3 cm. How much further will it penetrate before coming to rest?", opts: ["1 cm","2 cm","3 cm","1.5 cm"], ans: 0 },
+      { q: "A car starts from rest and accelerates at 4 m/s² for 5 seconds. The distance travelled is:", opts: ["20 m","40 m","50 m","100 m"], ans: 2 },
+      { q: "A car moving at 10 m/s can be stopped by brakes at a distance of 20 m. If the same car moves at 30 m/s, the minimum stopping distance is:", opts: ["60 m","120 m","180 m","200 m"], ans: 2 },
+      { q: "A racer starts from rest and covers 400 m in 20 seconds. His acceleration (assumed uniform) is:", opts: ["1 m/s²","2 m/s²","4 m/s²","10 m/s²"], ans: 1 },
+      { q: "The distance covered by a body in the 4th second of its motion, starting from rest with acceleration 3 m/s² is:", opts: ["12 m","10.5 m","24 m","6 m"], ans: 1 },
+      { q: "A body travels 200 cm in the first 2s and 220 cm in the next 4s. What will be its velocity at the end of the 7th second?", opts: ["10 cm/s","15 cm/s","20 cm/s","5 cm/s"], ans: 0 },
+      { q: "A car starts from rest and accelerates at a for time t, then decelerates at b to come to rest. The total distance travelled is:", opts: ["½(ab/(a+b))t²","a/2·((a+b)/b)t²","½((a+b)/b)t²","(a²b²/(a+b))t²"], ans: 0 },
+      { q: "A body travels 102.5 m in nth second and 115 m in (n+2)th second. The acceleration is:", opts: ["6.25 ms⁻²","5 ms⁻²","12.5 ms⁻²","9 ms⁻²"], ans: 0 },
+      { q: "A particle starts with initial velocity 10 ms⁻¹ along the X-axis and accelerates uniformly at 2 ms⁻². The time taken to reach 60 ms⁻¹ is:", opts: ["30 s","6 s","3 s","25 s"], ans: 3 },
+      { q: "A body starts moving from rest with constant acceleration and covers S₁ in first (p-1) seconds and S₂ in first p seconds. The displacement S₁ + S₂ will be covered in time:", opts: ["(2p+1)","(2p-1)","(2p²-2p+1)","√(2p²-2p+1)"], ans: 3 },
+      { q: "The velocity of a bullet becomes one-third after it penetrates 4 cm in a wooden block. The bullet stops completely after travelling (4 + x) cm inside the block. The value of x is:", opts: ["2.0","1.0","0.5","1.5"], ans: 2 },
+      { q: "A small toy starts moving from rest under constant acceleration. If it travels 10m in t seconds, the distance it will travel in the next t seconds will be:", opts: ["10 m","20 m","30m","40 m"], ans: 2 },
+    ]
+  },
+  {
+    id: 4,
+    title: "Motion in One Dimension (Part A) – Free Fall",
+    short: "Ch 04a",
+    type: "mcq",
+    questions: [
+      { q: "A stone is dropped from a height of 125 m. The time taken to reach the ground is (g = 10 ms⁻²):", opts: ["2.5 s","5 s","7.5 s","10 s"], ans: 1 },
+      { q: "Two stones of masses 1 kg and 5 kg are dropped from the same height. The ratio of their velocities just before hitting the ground is:", opts: ["1:5","5:1","1:1","1:25"], ans: 2 },
+      { q: "A stone is dropped into a well and the splash is heard 2.05 s later. If the speed of sound is 340 m/s, the depth of the well is:", opts: ["20 m","15 m","25 m","30 m"], ans: 0 },
+      { q: "A stone is thrown downwards from a tower with an initial velocity of 5 m/s. After 2 s, its velocity will be:", opts: ["15 m/s","20 m/s","25 m/s","30 m/s"], ans: 2 },
+      { q: "A stone is thrown downwards at 20 m/s. To reach a speed of 50 m/s, it must fall through a height of:", opts: ["105 m","45 m","75 m","125 m"], ans: 0 },
+      { q: "A body is dropped from a height H. The time taken to cover the second half of the distance (H/2) is:", opts: ["√(2H/g)","√(H/g)","√((√2-1)H/g)","√(H/2g)"], ans: 2 },
+      { q: "A body thrown downwards with velocity u covers distance h in time t. If initial velocity is doubled, the distance in same time t will be:", opts: ["h + ut","2h","h + ½gt²","2h - ½gt²"], ans: 0 },
+      { q: "A particle is thrown down with 15 m/s. The ratio of distances covered in 1st and 2nd seconds is:", opts: ["1:2","4:7","2:3","3:5"], ans: 1 },
+      { q: "A ball is thrown down from height h with initial velocity u. Another ball is dropped from the same height. The difference in their velocities when they hit the ground:", opts: ["Increases with h","Decreases with h","Remains u","Is zero"], ans: 2 },
+      { q: "A stone dropped from top of building crosses 5 m below; another starts at 25 m below top. Both reach bottom simultaneously. The height of building is:", opts: ["50 m","25 m","45 m","35 m"], ans: 0 },
+      { q: "Water drops fall from a tap on the floor 5 m below at regular time intervals. First drop strikes floor when sixth drop begins to fall. The height at which the fourth drop will be from the ground at that instant is:", opts: ["3.8 m","4.0 m","4.2 m","2.5 m"], ans: 0 },
+      { q: "A paratrooper jumps and opens parachute after 2 s of free fall, decelerating at 3 ms⁻². At 10 m height, speed is 5 ms⁻¹. The initial height of aeroplane is:", opts: ["92.5 m","62.5 m","20 m","82.5 m"], ans: 0 },
+      { q: "A ball released from height h takes t₁ for first half and t₂ for second half. Correct relation between t₁ and t₂:", opts: ["t₁ = √2 t₂","t₁ = (√2-1) t₂","t₁ = (√2+1) t₂","t₂ = (√2-1) t₁"], ans: 2 },
+      { q: "Two balls at top of 180 m tower. Ball A released at t=0. Ball B thrown down at t=2 s with speed u. Both meet 100 m above ground. Value of u is (g=10 ms⁻²):", opts: ["10 ms⁻¹","15 ms⁻¹","20 ms⁻¹","30 ms⁻¹"], ans: 2 },
+      { q: "A ball released from top of tower of height h meters takes T seconds to reach ground. Position of ball from ground at T/3 seconds is:", opts: ["8h/9","7h/9","h/9","7h/18"], ans: 0 },
+    ]
+  },
+  {
+    id: 5,
+    title: "Motion in One Dimension (Part B) – Vertical Upward",
+    short: "Ch 04b",
+    type: "mcq",
+    questions: [
+      { q: "When a body is thrown vertically upwards, its velocity at the highest point:", opts: ["Maximum","Zero","Double the initial velocity","Constant"], ans: 1 },
+      { q: "A body is thrown vertically upward with velocity of 20 m/s. What is the maximum height reached by the ball?", opts: ["10 m","20 m","30 m","40 m"], ans: 1 },
+      { q: "A body is projected vertically upward with velocity of 25 m/s. What is the velocity of the body after 2 seconds?", opts: ["15 m/s","10 m/s","5 m/s","-5 m/s"], ans: 2 },
+      { q: "A ball is thrown vertically upward and takes 3 seconds to reach its maximum height. What is the total time taken by the ball to reach the ground again?", opts: ["3 s","4 s","6 s","9 s"], ans: 2 },
+      { q: "A stone is thrown upward with 20 m/s from top of a 60 m high tower. What is the total time to reach the ground?", opts: ["4 s","6 s","8 s","10 s"], ans: 1 },
+      { q: "A ball is thrown upward from a tower of height 25 m with initial velocity 20 m/s. What is the maximum height reached by the ball above the ground?", opts: ["20 m","45 m","30 m","50 m"], ans: 1 },
+      { q: "From top of tower, one body thrown upward with u, another downward with same u. They hit ground with velocities v₁ and v₂. Then:", opts: ["v₂ > v₁","v₁ > v₂","v₁ = v₂","v₁ = 0; v₂ = u"], ans: 2 },
+      { q: "A body is thrown up and passes a point 25 m high twice with time interval of 4 s. Its initial velocity was:", opts: ["20 m/s","25 m/s","30 m/s","35 m/s"], ans: 3 },
+      { q: "From a tower, a ball is thrown up with 20 m/s and hits ground with 30 m/s. The height of tower is:", opts: ["25 m","50 m","75 m","100 m"], ans: 0 },
+      { q: "A ball thrown up from tower at 10 m/s reaches ground in 5 s. The height of the tower is:", opts: ["50 m","75 m","100 m","125 m"], ans: 1 },
+      { q: "A balloon is rising at 12 m/s. A stone is released when balloon is at 65 m height. The time taken by stone to hit ground is:", opts: ["5 s","6 s","7 s","8 s"], ans: 2 },
+      { q: "A body thrown upward reaches ground in t₁ secs; thrown downward from same tower reaches in t₂ secs. Time taken if freely dropped:", opts: ["t = √(t₁t₂)","t = (t₁+t₂)/2","t = t₁ - t₂","t = √(t₁²+t₂²)"], ans: 0 },
+      { q: "A ball thrown vertically upward with 150 m/s. Ratio of velocity after 3 s to 5 s is (x+1)/x. The value of x is:", opts: ["-5","10","5","6"], ans: 0 },
+      { q: "A juggler throws balls vertically upward. When first ball reaches highest position, he throws next. If he throws n balls per second, the maximum height is:", opts: ["g/2n","g/n","2gn","g/2n²"], ans: 3 },
+      { q: "A ball thrown up reaches max height h. Find ratio of times when it is at height h/3 while going up and coming down:", opts: ["1/3","(√2-1)/(√2+1)","(√3-1)/(√3+1)","(√3-√2)/(√3+√2)"], ans: 3 },
+    ]
+  },
+  {
+    id: 6,
+    title: "Displacement–Time Graph",
+    short: "Ch 05",
+    type: "mcq",
+    questions: [
+      { q: "The displacement-time graphs of two moving particles make angles of 30° and 45° with the time axis. The ratio of their velocities is:", opts: ["√3 : 2","1 : 1","1 : 2","1 : √3"], ans: 3 },
+      { q: "The position-time graphs for students A and B returning from school are shown. Which statement is correct about the graph where B has a steeper slope and starts from a farther position?", opts: ["A lives closer to school","B lives closer to school","A takes lesser time to reach home","B travels faster than A"], ans: 3 },
+      { q: "A displacement x(m) vs time t(s) graph shows the particle at x=60 at t=10s (starting from x=80 at t=0, dropping to x=20 at t=6s). The average velocity over 10 s is:", opts: ["2 m/s","4 m/s","6 m/s","8 m/s"], ans: 0 },
+      { q: "From a displacement-time graph, find the average velocity of the body in the first 6 seconds (body goes from 0 to 30m in 6s):", opts: ["6 m/s","5 m/s","3 m/s","2 m/s"], ans: 1 },
+      { q: "Also, find the average velocity for the complete motion (body returns to 0 at t=14s):", opts: ["6 m/s","5 m/s","1 m/s","0 m/s"], ans: 3 },
+      { q: "From a displacement vs time graph with labeled points, the average velocity during 0 to 3 seconds (displacement goes from 0 to +5m via −5m) is:", opts: ["5/3 m/s","−5/3 m/s","0 m/s","5 m/s"], ans: 0 },
+    ]
+  },
+  {
+    id: 7,
+    title: "Velocity–Time Graph",
+    short: "Ch 06",
+    type: "mcq",
+    questions: [
+      { q: "The velocity-time graph of an object shows it rising from 0 to 10 m/s over 2s, staying at 10 m/s until t=3s, then dropping to 0 at t=5s. Distance covered between t=0 to t=4s is:", opts: ["11 m","30 m","13 m","10 m"], ans: 2 },
+      { q: "The motion of an aeroplane is represented by velocity-time graph (V rises to 400 m/s at t=10s, stays till t=30s, then...). The distance covered in first 30.5 seconds is _____ km.", opts: ["12","6","3","9"], ans: 0 },
+      { q: "From a v-t graph, the ratio of distance to displacement in 25 s (velocity changes direction midway) is:", opts: ["1","3/5","1/2","5/3"], ans: 3 },
+      { q: "A velocity-time graph shows v = 6 m/s from t=0 to t=4s, then v = -6 m/s from t=4s to t=10s. The ratio of displacement to distance in 0 to 10 s is:", opts: ["1:1","1:3","1:4","1:2"], ans: 1 },
+      { q: "Velocity-time graph of a body (v increases to 4 m/s for 3s, stays, then decreases to -2 m/s at t=6s). Total distance covered in 6s is:", opts: ["12 m","11 m","49/4 m","37/3 m"], ans: 2 },
+      { q: "From a velocity-time graph (v=6 ms⁻¹ for t=0 to 5s, decreases to 0 at t=10s, then -6 at t=20s), total distance and average velocity between t=0 and t=20 are:", opts: ["0 m, 0 m/s","120 m, 60 m/s","60 m, 0 m/s","0 m, 60 m/s"], ans: 2 },
+      { q: "If the v-t graph is a straight line sloping downwards towards the time axis, the object has:", opts: ["Constant positive acceleration","Constant negative acceleration (retardation)","Increasing acceleration","Zero velocity"], ans: 1 },
+      { q: "A particle starts from origin at t=0, moves along +x axis. From v-t graph (v rises 0→3 m/s over 3s, stays 3 m/s to t=6s, drops to 0 at t=9s). Position at t=5s is:", opts: ["3 m","9 m","10 m","6 m"], ans: 1 },
+      { q: "Car and scooter v-t graphs: The difference in distance in 15s and the time car catches the scooter are:", opts: ["112.5 m and 22.5 s","337.5 m and 25 s","112.5 m and 15 s","225.5 m and 10 s"], ans: 0 },
+    ]
+  },
+  {
+    id: 8,
+    title: "Motion in Two Dimensions",
+    short: "Ch 08",
+    type: "mcq",
+    questions: [
+      { q: "At any point during a horizontal projection, the horizontal component of acceleration is:", opts: ["0","g","pₓ/t","Variable"], ans: 0 },
+      { q: "A bullet is fired horizontally from a rifle, and another bullet is dropped simultaneously from the same height. Which one hits the ground first?", opts: ["The fired bullet","The dropped bullet","Both hit at the same time","Depends on the mass of the bullets"], ans: 2 },
+      { q: "A ball is thrown horizontally at 10 m/s from a cliff 20 m high. How long does it take to reach the ground? (g = 10 ms⁻²)", opts: ["1 s","2 s","4 s","10 s"], ans: 1 },
+      { q: "An object is projected horizontally. If its initial horizontal speed is doubled, the time taken to hit the ground will:", opts: ["Double","Halve","Remain the same","Quadruple"], ans: 2 },
+      { q: "A plane flying horizontally at 50 m/s drops a package from 500 m height. The horizontal distance covered by the package is:", opts: ["25 m","500 m","1000 m","50 m"], ans: 2 },
+      { q: "A stone is thrown horizontally at 15 m/s. Its vertical velocity after 2 seconds (g = 10 ms⁻²) is:", opts: ["15 m/s","20 m/s","35 m/s","0 m/s"], ans: 1 },
+      { q: "A marble rolls off a table 1.25 m high and lands 1.5 m from the base. The initial speed of the marble was:", opts: ["3 m/s","1.5 m/s","5 m/s","0.5 m/s"], ans: 0 },
+      { q: "A helicopter at 360 km/h and altitude 2 km drops an object. It hits ground at point O after 20 s. Displacement of O from helicopter's position at release (g = 10 m/s²) is:", opts: ["7.2 km","2√5 km","2√2 km","4 km"], ans: 1 },
+      { q: "A child on a 10 m cliff throws a stone horizontally at 5 m/s. The speed with which stone hits the ground is (g = 10 ms⁻²):", opts: ["20","25","30","15"], ans: 3 },
+      { q: "Two guns A and B fire bullets at speeds 1 km/s and 2 km/s respectively. Ratio of maximum areas covered by bullets fired by the two guns on the ground is:", opts: ["1:16","1:8","1:4","1:2"], ans: 0 },
+    ]
+  },
+  {
+    id: 9,
+    title: "Relative Motion – 1D",
+    short: "Ch 09",
+    type: "mcq",
+    questions: [
+      { q: "Car A moves at 20 m/s and Car B moves at 15 m/s in the same direction. The velocity of A relative to B is:", opts: ["35 m/s","5 m/s","-5 m/s","0 m/s"], ans: 1 },
+      { q: "Two trains, each 100 m long, move towards each other at 10 m/s each. They will cross each other in:", opts: ["5 s","10 s","20 s","40 s"], ans: 1 },
+      { q: "Car A is 100 m behind Car B. A moves at 25 m/s and B at 20 m/s. How long will it take for A to overtake B?", opts: ["10 s","20 s","25 s","50 s"], ans: 1 },
+      { q: "Two objects A and B move away from each other at 5 m/s and 8 m/s. After 2 s, their separation is:", opts: ["6 m","10 m","13 m","26 m"], ans: 3 },
+      { q: "A car at 10 m/s accelerates at 2 ms⁻² to overtake a truck at constant 10 m/s. Car is 25 m behind. Time taken to overtake:", opts: ["5 s","10 s","2.5 s","1 s"], ans: 0 },
+      { q: "A river flows at 2 m/s. A boat travels 20 m upstream. Boat's speed in still water is 6 m/s. Time taken:", opts: ["2 s","4 s","5 s","10 s"], ans: 2 },
+      { q: "A boat goes 30 km downstream and comes back. Boat speed in still water = 8 km/h, river velocity = 2 km/h. Total time taken:", opts: ["6 hours","7.5 hours","8 hours","10 hours"], ans: 1 },
+      { q: "A motorboat covers distance between two points in 4 hrs downstream and 6 hrs upstream. The ratio of boat speed to river speed is:", opts: ["5:1","3:2","2:3","1:5"], ans: 0 },
+      { q: "Two cars travel towards each other at 20 ms⁻¹ each. When 300 m apart, both apply brakes decelerating at 2 ms⁻². Distance between them when they come to rest:", opts: ["25 m","50 m","100 m","200 m"], ans: 2 },
+      { q: "Passenger in Train A (90 km/h) observes Train B moving opposite for 8 s. Velocity of Train B is 54 km/h. Length of train B:", opts: ["80 m","200 m","120 m","320 m"], ans: 1 },
+      { q: "A boy walks up a stationary escalator in time t₁. If stationary on moving escalator, it takes t₂. Time on moving escalator while walking:", opts: ["(t₁t₂)/(t₂-t₁)","(t₁t₂)/(t₁+t₂)","(t₁+t₂)/2","t₂ - t₁"], ans: 1 },
+      { q: "Train A (36 km/h) and B (72 km/h) run in opposite directions. Person in A walks opposite to motion at 1.8 km/h. Speed of person as observed from B is close to:", opts: ["30.5 m/s","29.5 m/s","31.5 m/s","28.5 m/s"], ans: 0 },
+    ]
+  },
+  {
+    id: 10,
+    title: "Temperature Scales",
+    short: "Ch 10",
+    type: "open",
+    questions: [
+      { q: "Direct Conversion: What is the equivalent of 40°C on the Fahrenheit scale?", ans: "104°F" },
+      { q: "Reverse Conversion: Normal human body temperature is 98.6°F. What is this temperature in Celsius?", ans: "37°C" },
+      { q: "Equivalence Model: At what specific temperature do the Celsius and Fahrenheit scales read the exact same numerical value?", ans: "−40°" },
+      { q: "Equivalence Model II: At what temperature do the Fahrenheit and Kelvin scales read the exact same numerical value?", ans: "574.25°" },
+      { q: "Temperature Difference Model: A patient's temperature increases by 5°C. What is the corresponding increase in their temperature on the Fahrenheit scale?", ans: "9°F" },
+      { q: "Temperature Difference Model II: If the temperature of a room drops by 20 K, what is the exact drop in temperature in degrees Celsius?", ans: "20°C" },
+      { q: "Absolute Zero Model: What is the theoretical value of absolute zero on the Fahrenheit scale?", ans: "−459.67°F (accept −460°F)" },
+      { q: "Graphical Model: If a graph is plotted with Fahrenheit (F) on Y-axis and Celsius (C) on X-axis, what is the slope of the straight line?", ans: "9/5" },
+      { q: "Graphical Intercept: In the same F vs C graph, what does the Y-intercept represent physically?", ans: "32°F — Freezing point of water" },
+      { q: "Conceptual Ratio: A metal block is heated from 27°C to 127°C. Ratio of initial to final temperature on Kelvin scale?", ans: "300:400 or 3:4" },
+      { q: "Faulty Thermometer (Shifted Zero): A faulty thermometer reads freezing point as 10°C and boiling as 110°C. What will it read when true temperature is 50°C?", ans: "60°C" },
+      { q: "Faulty Thermometer (Unequal Divisions): Reads 5°C in melting ice and 95°C in boiling water. True temperature when it reads 41°C:", ans: "40°C" },
+      { q: "Arbitrary Scale: New scale 'N' — freezing at 20°N, boiling at 170°N. Equivalent of 50°C on 'N' scale:", ans: "95°N" },
+      { q: "Magnitude Comparison: Let ΔC, ΔF, and ΔK represent a change of 1 degree on Celsius, Fahrenheit, and Kelvin. Arrange in descending order:", ans: "ΔC = ΔK > ΔF" },
+      { q: "Theoretical Base: The modern absolute scale of temperature is defined using a single fixed point. What is this point?", ans: "The triple point of water (273.16 K)" },
+      { q: "Logical Deduction: Why is it physically impossible for a system to have a temperature of −10 K?", ans: "0 K is the lowest possible theoretical energy state; molecules cannot have negative kinetic energy." },
+      { q: "Material Logic: Why is mercury preferred over water as a thermometric liquid?", ans: "Mercury has uniform thermal expansion and a lower specific heat than water." },
+      { q: "Basic Fact: What is the boiling point of pure water on the Kelvin scale at standard atmospheric pressure?", ans: "373.15 K" },
+      { q: "Unit Convention: Which scale does NOT use the degree (°) symbol, and why?", ans: "Kelvin — it is an absolute scale starting at absolute zero." },
+      { q: "Extrapolation Model: Ideal gas thermometer reads P₁ at 0°C and P₂ at 100°C. At what temperature will pressure be exactly halfway between P₁ and P₂?", ans: "50°C" },
+    ]
+  },
+  {
+    id: 11,
+    title: "Fundamentals of Calorimetry",
+    short: "Ch 11",
+    type: "open",
+    questions: [
+      { q: "Foundational Law: The method of mixtures in calorimetry relies on which fundamental conservation law of physics?", ans: "Law of Conservation of Energy" },
+      { q: "Unit Logic: What is the dimensional formula for Specific Heat Capacity?", ans: "[L²T⁻²K⁻¹]" },
+      { q: "Concept Definition: What is the difference between Heat Capacity and Specific Heat Capacity?", ans: "Heat capacity is for the entire body (mc); Specific heat capacity is per unit mass (c)." },
+      { q: "Direct Calculation: How much heat energy (in Joules) is required to raise the temperature of 100g of water by 10°C?", ans: "4200 Joules" },
+      { q: "Ratio of Mass: Two blocks of the same pure copper have masses in the ratio 1:4. What is the ratio of their specific heat capacities?", ans: "1:1" },
+      { q: "Ratio of Temperature Rise: Two iron spheres of masses 100g and 300g absorb the same amount of heat. Ratio of their temperature changes:", ans: "3:1" },
+      { q: "Equilibrium Model (Same Liquid, Equal Mass): 50g of water at 20°C mixed with 50g at 80°C. Final temperature:", ans: "50°C" },
+      { q: "Equilibrium Model (Unequal Mass): 100g of water at 10°C mixed with 200g at 40°C. Final temperature:", ans: "30°C" },
+      { q: "Equilibrium Model (Different Liquids): 50g of liquid A (sp. heat 0.5 cal/g°C) at 30°C mixed with 50g of liquid B (sp. heat 1.0 cal/g°C) at 60°C. Final temperature:", ans: "50°C" },
+      { q: "Water Equivalent Concept: A copper calorimeter has water equivalent 20g. Specific heat of copper is 0.1 cal/g°C. Actual mass:", ans: "200g" },
+      { q: "Logical Application: Why does the climate of coastal cities remain relatively moderate compared to inland cities?", ans: "Water has a very high specific heat capacity." },
+      { q: "Material Application: Cooking utensils have a copper/aluminum base but wooden/plastic handles. Relate to specific heat capacities.", ans: "The base has low specific heat (heats quickly); the handle has high specific heat (stays cool)." },
+      { q: "Calorie Definition: 1 kilocalorie raises 1 kg of water by 1°C. From what starting to ending temperature is this precisely defined?", ans: "14.5°C to 15.5°C" },
+      { q: "Mechanical Equivalent: A mechanical force does 4184 J stirring insulated water. How many kilocalories were added?", ans: "1 kilocalorie" },
+      { q: "Heating Rate Logic: A heater takes 5 min to raise 1 kg oil by 20°C and 10 min for 1 kg water by 20°C. Specific heat of oil relative to water:", ans: "Half that of water (0.5 cal/g°C)" },
+      { q: "Zeroth Law Application: Block A at 50°C, Block B at 50°C. They are brought into contact. How much net heat flows from A to B?", ans: "Zero" },
+      { q: "Missing Parameter Model: 50g of substance absorbs 1000 J causing temperature rise from 25°C to 45°C. Specific heat capacity:", ans: "1 J/g°C" },
+      { q: "Cooling Logic: Liquids X and Y have equal masses heated to same temperature. X has lower specific heat. Which cools faster?", ans: "Liquid X" },
+      { q: "Unknown Liquid Model: 40g of liquid at 100°C dropped into 100g water at 20°C; final temperature 40°C. Specific heat of liquid in cal/g°C:", ans: "0.83 cal/g°C (approx 5/6)" },
+      { q: "Limiting Concept: Why is it practically difficult to measure specific heat of a gas at constant volume using open-air calorimetry?", ans: "Gases expand rapidly when heated and constant volume is difficult to maintain." },
+    ]
+  },
+];
+
+let currentChapter = null;
+let currentQ = 0;
+let answers = [];
+
+function goHome() {
+  document.getElementById('landing').style.display = 'flex';
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('openView').style.display = 'none';
+}
+
+function buildChapterGrid() {
+  const grid = document.getElementById('chapterGrid');
+  chapters.forEach(ch => {
+    const card = document.createElement('div');
+    card.className = 'chapter-card';
+    card.innerHTML = `
+      <div class="chapter-num">${ch.short}</div>
+      <div class="chapter-info">
+        <div class="chapter-title">${ch.title}</div>
+        <div class="chapter-count">${ch.questions.length} questions</div>
+      </div>
+      <div class="chapter-arrow">→</div>
+    `;
+    card.onclick = () => startChapter(ch);
+    grid.appendChild(card);
+  });
+}
+
+function startChapter(ch) {
+  currentChapter = ch;
+  currentQ = 0;
+  answers = new Array(ch.questions.length).fill(null);
+
+  if (ch.type === 'open') {
+    showOpenEnded(ch);
+    return;
+  }
+
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('openView').style.display = 'none';
+  document.getElementById('quizChapterLabel').textContent = ch.short + ' · ' + ch.title;
+  renderQuestion();
+}
+
+function showOpenEnded(ch) {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('openView').style.display = 'block';
+  document.getElementById('openChapterLabel').textContent = ch.short + ' · ' + ch.title;
+
+  const body = document.getElementById('openEndBody');
+  body.innerHTML = `
+    <div class="chapter-hero">
+      <h2>${ch.title}</h2>
+      <p>${ch.questions.length} questions — Review the answers below</p>
+    </div>
+  `;
+  ch.questions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'open-q-item';
+    div.innerHTML = `
+      <div class="open-q-num">Q${i+1}</div>
+      <div class="open-q-text">${q.q}</div>
+      <div class="open-q-ans"><span class="open-q-ans-label">Answer: </span>${q.ans}</div>
+    `;
+    body.appendChild(div);
+  });
+}
+
+function renderQuestion() {
+  const ch = currentChapter;
+  const q = ch.questions[currentQ];
+  const total = ch.questions.length;
+
+  document.getElementById('qIndex').textContent = `Question ${currentQ+1} of ${total}`;
+  document.getElementById('qText').textContent = q.q;
+
+  const pct = ((currentQ+1) / total * 100).toFixed(0);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${currentQ+1} / ${total}`;
+
+  const list = document.getElementById('optionsList');
+  list.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-label">${labels[i]}</span><span class="opt-text">${opt}</span><span class="opt-icon"></span>`;
+    btn.onclick = () => selectAnswer(i);
+    list.appendChild(btn);
+  });
+
+  const feedback = document.getElementById('feedbackBar');
+  feedback.style.display = 'none';
+
+  // Restore state if revisiting
+  if (answers[currentQ] !== null) {
+    applyAnswerState(answers[currentQ], q.ans, false);
+  }
+
+  document.getElementById('prevBtn').disabled = currentQ === 0;
+  const nextBtn = document.getElementById('nextBtn');
+  if (currentQ === total - 1) {
+    nextBtn.textContent = 'Finish ✓';
+  } else {
+    nextBtn.textContent = 'Next →';
+  }
+}
+
+function selectAnswer(i) {
+  if (answers[currentQ] !== null) return;
+  answers[currentQ] = i;
+  const q = currentChapter.questions[currentQ];
+  applyAnswerState(i, q.ans, true);
+}
+
+function applyAnswerState(selected, correct, animate) {
+  const btns = document.querySelectorAll('.option-btn');
+  const feedback = document.getElementById('feedbackBar');
+
+  btns.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === correct) {
+      btn.classList.add('correct');
+      btn.querySelector('.opt-icon').textContent = '✓';
+    }
+    if (idx === selected && selected !== correct) {
+      btn.classList.add('wrong');
+      btn.querySelector('.opt-icon').textContent = '✗';
+    }
+    if (idx === selected) btn.classList.add('selected');
+  });
+
+  if (animate) {
+    feedback.style.display = 'block';
+    if (selected === correct) {
+      feedback.className = 'feedback-bar correct';
+      feedback.textContent = '✓ Correct! Well done.';
+    } else {
+      const labels = ['A','B','C','D'];
+      feedback.className = 'feedback-bar wrong';
+      feedback.textContent = `✗ Incorrect. The correct answer is (${labels[correct]}) ${currentChapter.questions[currentQ].opts[correct]}.`;
+    }
+  } else {
+    feedback.style.display = 'none';
+  }
+}
+
+function navigate(dir) {
+  const total = currentChapter.questions.length;
+  if (dir === 1 && currentQ === total - 1) {
+    showResults();
+    return;
+  }
+  currentQ = Math.max(0, Math.min(total - 1, currentQ + dir));
+  renderQuestion();
+}
+
+function showResults() {
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+
+  const ch = currentChapter;
+  let score = 0;
+  answers.forEach((a, i) => { if (a === ch.questions[i].ans) score++; });
+
+  const total = ch.questions.length;
+  const pct = Math.round(score / total * 100);
+
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('scoreDenom').textContent = `of ${total}`;
+  document.getElementById('scoreRing').style.setProperty('--pct', pct + '%');
+
+  const titles = ['Keep Practicing!','Good Effort!','Nice Work!','Excellent!','Perfect Score!'];
+  const subs = ['Review the material and try again.','You\'re getting there — keep going!','Solid understanding. Keep it up!','Great job! Almost perfect.','Outstanding! You aced it!'];
+  const level = Math.floor(pct / 20);
+  document.getElementById('resultsTitle').textContent = titles[Math.min(level, 4)];
+  document.getElementById('resultsSub').textContent = `${score} correct out of ${total} (${pct}%)`;
+
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  ch.questions.forEach((q, i) => {
+    const userAns = answers[i];
+    const correct = q.ans;
+    const isCorrect = userAns === correct;
+    const div = document.createElement('div');
+    div.className = `review-item ${isCorrect ? 'r-correct' : 'r-wrong'}`;
+    div.innerHTML = `
+      <div class="review-q">Q${i+1}: ${q.q.substring(0, 80)}${q.q.length > 80 ? '...' : ''}</div>
+      <div class="review-ans">
+        ${isCorrect
+          ? `<span class="correct-a">✓ Correct: (${labels[correct]}) ${q.opts[correct]}</span>`
+          : `<span class="wrong-a">✗ Your answer: ${userAns !== null ? `(${labels[userAns]}) ${q.opts[userAns]}` : 'Not answered'}</span>&nbsp;&nbsp;<span class="correct-a">✓ Correct: (${labels[correct]}) ${q.opts[correct]}</span>`
+        }
+      </div>
+    `;
+    reviewList.appendChild(div);
+  });
+}
+
+function retryChapter() {
+  startChapter(currentChapter);
+}
+
+buildChapterGrid();
+</script>
+</body>
+</html>
